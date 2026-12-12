@@ -33,13 +33,14 @@ jobs:
         id: semgrep
         continue-on-error: true
         run: |
-          pip install semgrep
-          semgrep scan --config .semgrep.yml app
+          python -m pip install semgrep
+          semgrep scan --error --config .semgrep.yml app
 
       - name: Install OPA
         run: |
-          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64_static
+          curl -fsSL -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64_static
           chmod +x opa
+          ./opa version
 
       - name: Generate OPA Input
         if: always()
@@ -56,8 +57,8 @@ jobs:
               "semgrep_passed": os.environ["SEMGREP_RESULT"] == "success"
           }
 
-          with open("input.json", "w") as file:
-              json.dump(data, file, indent=4)
+          with open("input.json", "w") as f:
+              json.dump(data, f, indent=4)
 
           print(json.dumps(data, indent=4))
           PY
@@ -65,12 +66,11 @@ jobs:
       - name: OPA Policy Evaluation
         if: always()
         run: |
-          ./opa eval --format raw \
+          RESULT=$(./opa eval --format raw \
             -d policies/security.rego \
             -i input.json \
-            "data.cicd.security.allow" > result.txt
+            "data.cicd.security.allow")
 
-          RESULT=$(cat result.txt)
           echo "OPA Decision: $RESULT"
 
           if [ "$RESULT" = "true" ]; then
