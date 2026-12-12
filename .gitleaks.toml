@@ -1,0 +1,9 @@
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "custom-test-secret"
+description = "Detect test secrets"
+regex = '''TEST_SECRET_[A-Za-z0-9]{10}'''
+keywords = ["TEST_SECRET_"]
