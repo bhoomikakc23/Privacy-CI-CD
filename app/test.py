@@ -1,3 +1,3 @@
 username = "admin"
-password = "12345"
+password = "DemoPassword123"
 print("Application started")
