@@ -1,3 +1,3 @@
 username = "admin"
-password = "USE_ENVIRONMENT_VARIABLE"
+password = "DemoPassword123"
 print("Application started")
